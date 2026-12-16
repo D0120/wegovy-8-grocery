@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10201d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="W8 Grocery">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Wegovy 8 Grocery List</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10201d;--card:#172b27;--card2:#1d3530;--line:#2b4741;--tx:#f2efe6;--mut:#a3b3ad;--acc:#6fc2a8;--acc2:#e3b55b;--bad:#e8806a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Satoshi,system-ui,-apple-system,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 4px) 0 calc(30px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header{padding:14px 2px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{font-size:21px;margin:0;font-weight:900;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+h2{font-size:18px;margin:0}
+.lbl{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.tabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 10px;margin:0 -14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-left:14px;padding-right:14px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:8px 12px;min-width:62px;text-align:center;font:inherit;cursor:pointer}
+.tab b{display:block;font-size:14px}
+.tab small{display:block;font-size:11px;color:var(--mut)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#0c1a17}
+.tab.on small{color:#0c1a17;opacity:.75}
+.tab.now:not(.on){border-color:var(--acc2)}
+.tab.full small{color:var(--acc)}
+.tab.on.full small{color:#0c1a17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.bar{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.sec{margin:16px 0 4px;color:var(--acc);font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.sec span{color:var(--mut);font-weight:700}
+.item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;user-select:none;min-height:52px}
+.item:first-of-type{border-top:0}
+.box{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;transition:all .15s}
+.box svg{width:16px;height:16px;stroke:#0c1a17;stroke-width:3.5;fill:none;opacity:0}
+.item.on .box{background:var(--acc);border-color:var(--acc)}
+.item.on .box svg{opacity:1}
+.item .t{flex:1;min-width:0}
+.item .t b{font-weight:700;display:block}
+.item .t small{color:var(--mut);font-size:13px;display:block}
+.item.on .t{opacity:.45}
+.item.on .t b{text-decoration:line-through}
+.x{background:none;border:0;color:var(--mut);font-size:20px;padding:4px 8px;cursor:pointer}
+.hidden{display:none}
+.tip{background:var(--card2);border-left:3px solid var(--acc2);border-radius:8px;padding:10px 12px;margin:10px 0 0;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.chip{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;min-height:42px}
+.chip.on{background:var(--acc);color:#0c1a17;border-color:var(--acc)}
+.danger{color:var(--bad);border-color:var(--bad);background:transparent}
+input{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:16px;width:100%}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1}
+.add button{background:var(--acc);color:#0c1a17;border:0;border-radius:10px;padding:0 16px;font-weight:900}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+details summary{padding:14px 16px;font-weight:900;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'+';color:var(--acc)}
+details[open] summary::after{content:'–'}
+details .in{padding:0 16px 14px}
+ul{margin:4px 0;padding-left:18px}li{margin:5px 0}
+.done{background:var(--acc);color:#0c1a17;border-radius:12px;padding:12px 14px;font-weight:900;margin-top:12px;text-align:center}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--acc);color:#0c1a17;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--card);border-radius:20px 20px 0 0;max-width:640px;width:100%;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.btn{background:var(--acc);color:#0c1a17;border:0;border-radius:12px;padding:14px;font-weight:900;width:100%;font-size:15px;min-height:48px}
+.ghost{background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:700;width:100%;min-height:46px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);font-weight:700}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Wegovy 8 Grocery</h1><p id="sub">Check off each week's list</p></div>
+    <button class="chip" onclick="openSheet('settings')" aria-label="Settings">Settings</button>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <div class="row">
+      <div><div class="lbl" id="lTag"></div><h2 id="lTitle"></h2></div>
+      <div style="text-align:right"><b id="lCount" style="font-size:18px"></b><div class="mut small">checked</div></div>
+    </div>
+    <div class="bar"><i id="lBar"></i></div>
+    <div class="mut small" id="lNote"></div>
+    <div class="tip hidden" id="lTip"></div>
+    <div class="btns">
+      <button class="chip" id="hideBtn" onclick="toggleHide()">Hide checked</button>
+      <button class="chip danger" onclick="openSheet('clear')">Uncheck this list</button>
+    </div>
+    <div id="list"></div>
+    <div id="allDone"></div>
+    <div class="add">
+      <input id="newItem" placeholder="Add your own item" enterkeyhint="done" onkeydown="if(event.key==='Enter')addItem()">
+      <button onclick="addItem()">Add</button>
+    </div>
+  </div>
+
+  <details>
+    <summary>Shopping tips</summary>
+    <div class="in small">
+      <ul>
+        <li><b>When:</b> shop 1–2 days before each shot so days 0–3 foods are ready when your appetite is lowest.</li>
+        <li><b>The night before your shot:</b> cook the week's chicken and a pot of white rice, and portion the yogurt and cottage cheese.</li>
+        <li>Meat and fish amounts are <b>raw weight to buy</b>; they allow about 25% shrinkage in cooking.</li>
+        <li>Fish, shrimp, chicken, ground turkey, tortillas, and bread all freeze well.</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>Label checks in the store</summary>
+    <div class="in small">
+      <ul>
+        <li><b>Protein bars and shakes:</b> skip sorbitol, xylitol, mannitol, and maltitol. These sweeteners trigger diarrhea.</li>
+        <li><b>Yogurt and cottage cheese:</b> nonfat or 1%, plain. Flavored versions add sugar, which can worsen nausea.</li>
+        <li><b>Deli meat and broth:</b> choose low-sodium.</li>
+        <li><b>Drinks:</b> no carbonation. For hydration, use oral rehydration packets, not regular sports drinks.</li>
+      </ul>
+      <p class="mut">Source: <a href="http://www.ncbi.nlm.nih.gov/pmc/articles/PMC9821052/" target="_blank" rel="noopener">GLP-1 GI expert consensus</a>. Education only, not medical advice.</p>
+    </div>
+  </details>
+  <p class="mut small" style="text-align:center">Your checks are saved on this phone only.<br>Companion to <a href="https://d0120.github.io/wegovy-8/">Wegovy 8</a>.</p>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='wegovy8-grocery-v1';
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
+S.checks=S.checks||{};if(!S.start){try{S.start=JSON.parse(localStorage.getItem('wegovy8-v1')).settings.start}catch(e){}}
+S.custom=S.custom||{};S.hide=!!S.hide;
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1300)}
+
+// ---------- LISTS ----------
+const PANTRY={tag:'Buy once',title:'Stock up: pantry and freezer',note:'These last most or all of the 8 weeks.',sec:{
+ 'Protein staples':[['Whey protein isolate','Two 2 lb tubs (about 60 servings)'],['Ready-to-drink protein shakes','12-pack, 25–30 g each; rough days and week 5'],['Clear protein drinks','4-pack, for nausea days'],['Tuna in water','8 cans (5 oz)'],['Black beans','2 cans (15 oz)'],['Frozen raw shrimp','2 lb bag (weeks 7–8)']],
+ 'Grains and starches':[['White rice','5 lb bag'],['Quinoa','1 lb bag'],['Old-fashioned oats','18 oz canister'],['Rice noodles','8 oz pack'],['Whole-wheat pasta','1 lb box'],['Saltines','1 box'],['Whole-grain crackers','1 box'],['Whole-wheat tortillas','2 packs (freeze one)'],['Whole-grain bread','1 loaf (freeze half)']],
+ 'Shelf-stable fruit':[['Unsweetened applesauce cups','30 (24-pack + 6-pack)'],['Peach cups in juice','4-pack (week 3 and rough days)'],['Prunes','1 bag (week 6)']],
+ 'Frozen produce':[['Frozen green beans','4 bags (12 oz)'],['Frozen berries','2 bags (backup to fresh)']],
+ 'Fluids and comfort':[['Bone broth','Two 32 oz cartons'],['Ginger tea','1 box'],['Peppermint tea','1 box'],['Oral rehydration packets','1 box (sugar-free)'],['Electrolyte mix','For training and heat days']],
+ 'Seasonings and extras':[['Cooking spray',''],['Mustard','Yellow or Dijon'],['Salsa','1 jar'],['Marinara','1 jar, low-fat, no added sugar'],['Cinnamon',''],['Honey','Small jar (rough days)'],['Psyllium husk powder','Start at 1 tsp/day in week 4 or 6']]
+}};
+const W126={'Protein':[['Chicken breast','2½ lb'],['Cod or haddock','1¾ lb'],['Deli turkey breast','¾ lb, low-sodium'],['Liquid egg whites','32 oz carton'],['Eggs','1 dozen'],['Nonfat plain Greek yogurt','32 oz tub'],['Yogurt or skyr cups','3 single cups (5.3 oz)'],['1% cottage cheese','16 oz tub']],
+ 'Produce':[['Bananas','3'],['Berries','1 pint'],['Carrots','1 lb bag'],['Zucchini','2 medium'],['Small Yukon Gold potatoes','4'],['Baby spinach','5 oz bag'],['Lettuce','1 small head or bag'],['Tomatoes','2']]};
+const W78={'Protein':[['Chicken breast','1½ lb'],['Cod','1¾ lb'],['99% lean ground turkey','1 lb'],['Shrimp','¾ lb from your frozen bag'],['Pork tenderloin','⅓ lb (or 1 lb for both weeks; freeze the rest)'],['Nonfat plain Greek yogurt','32 oz tub'],['Yogurt or skyr cups','3 single cups'],['1% cottage cheese','24 oz tub']],
+ 'Produce':[['Bananas','5'],['Berries','1 pint'],['Carrots','1 lb bag'],['Zucchini','2'],['Small potatoes','4'],['Sweet potato','1'],['Cucumber','1'],['Lettuce or salad mix','1 bag'],['Tomato','1']]};
+const LISTS={
+ p:PANTRY,
+ 1:{tag:'Week 1 · 0.25 mg',title:'Getting started',note:'Menus: 4 shot-window days + 3 recovery days. Eggs here last through week 3.',sec:W126},
+ 2:{tag:'Week 2 · 0.25 mg',title:'Building',note:'Same list as week 1. Skip the eggs if you have some left.',sec:W126},
+ 3:{tag:'Week 3 · 0.25 mg',title:'Peak at 0.25 mg',note:'Menus: 1 shot day + 3 soft-food days + 3 recovery days.',sec:{
+  'Protein':[['Chicken breast','2 lb'],['Tilapia','1¼ lb'],['Cod','½ lb'],['Deli turkey breast','¾ lb'],['Liquid egg whites','About 36 oz (32 oz carton + a small one)'],['Nonfat plain Greek yogurt','32 oz tub'],['Yogurt or skyr cups','3 single cups'],['1% cottage cheese','16 oz tub'],['Bone broth','Use 3 cups from your pantry carton']],
+  'Produce and bread':[['Bananas','3'],['Berries','1 pint'],['Carrots','1 lb bag'],['Zucchini','1'],['Small potato','1'],['Baby spinach','5 oz bag'],['Lettuce','1 small bag'],['Tomatoes','2'],['White sandwich bread','1 small loaf']]}},
+ 4:{tag:'Week 4 · 0.25 mg',title:'Add fiber, prepare for the step-up',note:'Menus: 5 shot-window days (including the day before your week-5 dose) + 2 fiber-building days.',sec:{
+  'Protein and dairy':[['Chicken breast','1¾ lb'],['Cod','2 lb'],['Pork tenderloin','1 lb (freeze half for week 5)'],['Nonfat plain Greek yogurt','42 oz (32 oz + 16 oz tub)'],['Yogurt or skyr cups','2 single cups'],['1% cottage cheese','Two 24 oz tubs'],['Skim milk','1 quart (lasts weeks 4–8)']],
+  'Produce':[['Bananas','3'],['Carrots','1 lb bag'],['Zucchini','3'],['Small potatoes','5'],['Sweet potatoes','2'],['Cucumber','1']]}},
+ 5:{tag:'Week 5 · step-up',title:'Dose increase',note:'Menus: 4 shot-window days + 3 fiber-building days.',tip:'Have ready-to-drink shakes on hand before your shot. If diarrhea shows up, hold the oats and whole grains; use white rice and white bread.',sec:{
+  'Protein and dairy':[['Chicken breast','1½ lb'],['Cod','1¾ lb'],['Pork tenderloin','Frozen half from week 4 + ½ lb fresh'],['Nonfat plain Greek yogurt','32 oz tub'],['Yogurt or skyr cups','4 single cups'],['1% cottage cheese','Two 24 oz tubs']],
+  'Produce':[['Bananas','3'],['Carrots','1 lb bag'],['Zucchini','2'],['Small potatoes','4'],['Sweet potatoes','3'],['Cucumbers','2']]}},
+ 6:{tag:'Week 6 · peak week',title:'Peak for weeks 1–8',note:'Same base as week 1, plus constipation and rough-day extras.',sec:Object.assign({},W126,{'Week 6 extras':[['Eggs','1 dozen'],['Kiwi','4'],['Bone broth','1 more 32 oz carton'],['Saltines','Extra box for rough days'],['Psyllium and prunes','Check you still have both']]})},
+ 7:{tag:'Week 7',title:'Easing',note:'Menus: 4 shot-window days + 2 training days + 1 rest day. Training more? Add shrimp, turkey, and bananas.',tip:'Reintroduce one at a time and log how it goes: lean red meat (95% lean beef), a small portion of salmon, more beans.',sec:W78},
+ 8:{tag:'Week 8',title:'New normal',note:'Same list as week 7.',sec:W78}
+};
+// week 6: avoid duplicate eggs line from W126
+LISTS[6].sec={'Protein':W126.Protein,'Produce':W126.Produce,'Week 6 extras':LISTS[6].sec['Week 6 extras']};
+const ORDER=['p',1,2,3,4,5,6,7,8];
+
+// ---------- DATES ----------
+function parse(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function curWeek(){if(!S.start)return null;const d=Math.floor((new Date().setHours(0,0,0,0)-parse(S.start))/86400000);if(d<0)return 0;return Math.floor(d/7)+1}
+function shopDate(w){const d=parse(S.start);d.setDate(d.getDate()+(w-1)*7-1);return d}
+function fmt(d){return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+
+// ---------- STATE ----------
+function items(k){const L=LISTS[k];const out=[];for(const[s,arr]of Object.entries(L.sec))arr.forEach(([n,q])=>out.push({id:s+'|'+n,s,n,q}));(S.custom[k]||[]).forEach((n,i)=>out.push({id:'custom|'+n,s:'Your items',n,q:'',custom:i}));return out}
+function ck(k){return S.checks[k]=S.checks[k]||{}}
+function prog(k){const it=items(k),c=ck(k);const d=it.filter(i=>c[i.id]).length;return[d,it.length]}
+if(S.sel===undefined){const cw=curWeek();S.sel=cw&&cw>=1&&cw<=8?cw:'p'}
+
+// ---------- RENDER ----------
+function renderTabs(){const cw=curWeek();$('tabs').innerHTML=ORDER.map(k=>{const[d,t]=prog(k);const lab=k==='p'?'Stock up':'Week '+k;const sm=d===t?'Done ✓':d+'/'+t;return`<button class="tab ${String(S.sel)===String(k)?'on':''} ${cw==k?'now':''} ${d===t?'full':''}" onclick="sel('${k}')"><b>${lab}</b><small>${sm}</small></button>`}).join('')}
+function render(){
+  const k=S.sel,L=LISTS[k],c=ck(k),it=items(k),[d,t]=prog(k);
+  const cw=curWeek();
+  $('sub').textContent=S.start?(cw===0?'Plan starts '+fmt(parse(S.start)):cw>8?'Past week 8':'You\'re in week '+cw+' of 8'):'Check off each week\'s list';
+  let tag=L.tag;if(S.start&&k!=='p')tag+=' · shop by '+fmt(shopDate(+k));
+  $('lTag').textContent=tag;$('lTitle').textContent=L.title;$('lNote').textContent=L.note;
+  $('lCount').textContent=d+'/'+t;$('lBar').style.width=(t?d/t*100:0)+'%';
+  $('lTip').textContent=L.tip||'';$('lTip').classList.toggle('hidden',!L.tip);$('lTip').style.display=L.tip?'':'none';
+  $('hideBtn').classList.toggle('on',S.hide);$('hideBtn').textContent=S.hide?'Show checked':'Hide checked';
+  const groups={};it.forEach(i=>(groups[i.s]=groups[i.s]||[]).push(i));
+  $('list').innerHTML=Object.entries(groups).map(([s,arr])=>{const dn=arr.filter(i=>c[i.id]).length;const vis=arr.filter(i=>!(S.hide&&c[i.id]));if(!vis.length)return'';return`<div class="sec">${s}<span>${dn}/${arr.length}</span></div>`+vis.map(i=>`<div class="item ${c[i.id]?'on':''}" onclick="tog('${esc(i.id)}')"><div class="box"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><div class="t"><b>${i.n}</b>${i.q?`<small>${i.q}</small>`:''}</div>${i.custom!==undefined?`<button class="x" aria-label="Remove" onclick="event.stopPropagation();delItem(${i.custom})">×</button>`:''}</div>`).join('')}).join('');
+  $('allDone').innerHTML=d===t&&t?'<div class="done">All set for '+(k==='p'?'the pantry':'week '+k)+'.</div>':'';
+  renderTabs();save();
+}
+function esc(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+function sel(k){S.sel=k==='p'?'p':+k;render();window.scrollTo({top:0,behavior:'smooth'})}
+function tog(id){const c=ck(S.sel);c[id]=!c[id];if(!c[id])delete c[id];const[d,t]=prog(S.sel);render();if(d===t)toast('List complete')}
+function toggleHide(){S.hide=!S.hide;render()}
+function addItem(){const v=$('newItem').value.trim();if(!v)return;const a=S.custom[S.sel]=S.custom[S.sel]||[];if(!a.includes(v))a.push(v);$('newItem').value='';render();toast('Added')}
+function delItem(i){const a=S.custom[S.sel];const n=a[i];a.splice(i,1);delete ck(S.sel)['custom|'+n];render()}
+
+// ---------- SHEETS ----------
+function openSheet(k){
+  const h={
+   clear:`<h2>Uncheck ${S.sel==='p'?'the stock-up list':'week '+S.sel}?</h2><p class="mut">Every item on this list goes back to unchecked. Other weeks aren't affected.</p><div class="btns" style="flex-direction:column"><button class="btn" onclick="S.checks[S.sel]={};closeSheet();render()">Uncheck all</button><button class="ghost" onclick="closeSheet()">Cancel</button></div>`,
+   settings:`<h2>Settings</h2><p class="mut small">Enter your first shot date to see the shop-by date for each week and open on the current week.</p><label>First shot date<input type="date" id="sd" value="${S.start||''}"></label><div class="btns" style="flex-direction:column"><button class="btn" onclick="S.start=$('sd').value||null;const c=curWeek();if(c>=1&&c<=8)S.sel=c;closeSheet();render()">Save</button><button class="ghost" style="color:var(--bad);border-color:var(--bad)" onclick="S.checks={};S.custom={};closeSheet();render();toast('All lists reset')">Reset every list</button><button class="ghost" onclick="closeSheet()">Close</button></div><p class="mut small" style="margin-top:12px">To add to your home screen: open in Safari → Share → Add to Home Screen.</p>`
+  }[k];
+  $('sheet').innerHTML=h;$('modal').classList.add('show');
+}
+function closeSheet(){$('modal').classList.remove('show')}
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
